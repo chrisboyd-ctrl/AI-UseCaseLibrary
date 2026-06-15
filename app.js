@@ -8,6 +8,37 @@ let activeMainView = 'marketplace';
 let selectedGovAgentId = null;
 let govActivityLog = [];
 
+// ===== PERSISTENCE =====
+// `agents` (the seed) is defined in data.js. On load we replace it with any
+// saved state from localStorage; on every change we write back.
+const STORAGE_KEY = 'nrg-ai-tracker-v1';
+
+function saveState() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ agents, govActivityLog }));
+  } catch (e) {
+    console.warn('Could not save state:', e);
+  }
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return;
+    const saved = JSON.parse(raw);
+    if (Array.isArray(saved.agents) && saved.agents.length) agents = saved.agents;
+    if (Array.isArray(saved.govActivityLog)) govActivityLog = saved.govActivityLog;
+  } catch (e) {
+    console.warn('Could not load saved state, using defaults:', e);
+  }
+}
+
+function resetDemoData() {
+  if (!confirm('Reset all data back to the original demo set? This clears any submitted use cases and governance changes.')) return;
+  try { localStorage.removeItem(STORAGE_KEY); } catch (e) { /* ignore */ }
+  location.reload();
+}
+
 // ===== VIEW SWITCHING =====
 function showMainView(view) {
   activeMainView = view;
@@ -365,6 +396,7 @@ function submitAgent() {
   };
 
   agents.push(newAgent);
+  saveState();
   updateStats();
   closeModal('submitModal');
   renderAgents();
@@ -555,6 +587,7 @@ function performGovAction(agentId, newStatus) {
     note
   });
 
+  saveState();
   updateStats();
   renderGovernanceQueue();
   setTimeout(() => selectGovAgent(agentId), 10);
@@ -719,4 +752,6 @@ function renderHBarChart(data) {
 }
 
 // ===== INIT =====
+loadState();
+updateStats();
 renderAgents();
