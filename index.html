@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NRG AI Use Case Tracker</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=Syne:wght@400;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="header">
+  <div class="logo">
+    <div class="logo-mark">NRG</div>
+    <div>
+      <div class="logo-text">AI Use Case Tracker</div>
+      <div class="logo-sub">Enterprise AI Registry</div>
+    </div>
+  </div>
+  <nav class="nav-actions">
+    <button class="btn btn-ghost btn-sm nav-tab active" id="tab-marketplace" onclick="showMainView('marketplace')">Marketplace</button>
+    <button class="btn btn-ghost btn-sm nav-tab" id="tab-governance" onclick="showMainView('governance')">Governance</button>
+    <button class="btn btn-ghost btn-sm nav-tab" id="tab-analytics" onclick="showMainView('analytics')">Analytics</button>
+    <button class="btn btn-primary btn-sm" onclick="openSubmitModal()">+ Submit Use Case</button>
+  </nav>
+</header>
+
+<!-- STATS BAR -->
+<div class="stats-bar">
+  <div class="stat-item">
+    <div class="stat-value" id="statTotal">12</div>
+    <div class="stat-label">Total Use Cases</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-value" style="color:var(--approved)" id="statApproved">4</div>
+    <div class="stat-label">Enterprise Approved</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-value" style="color:var(--pilot)" id="statPilot">3</div>
+    <div class="stat-label">In Pilot</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-value" style="color:var(--experimental)" id="statExperimental">5</div>
+    <div class="stat-label">Experimental</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-value" style="color:var(--accent3)" id="statBUs">6</div>
+    <div class="stat-label">Business Units</div>
+  </div>
+</div>
+
+<!-- ===== MARKETPLACE VIEW ===== -->
+<section id="heroSection" class="hero">
+  <div class="hero-badge">🤖 Intelligent Search</div>
+  <h1>Discover &amp; Reuse<br>AI Use Cases at Scale</h1>
+  <p>Search NRG's enterprise AI registry using natural language. Find approved solutions, understand governance status, and accelerate your AI initiatives.</p>
+  <div class="search-container">
+    <div class="search-input-wrap">
+      <span class="search-icon">⌕</span>
+      <input type="text" class="search-input" id="searchInput"
+        placeholder="e.g. 'automate invoice processing' or 'customer churn prediction'..."
+        oninput="handleSearch(this.value)"
+        onkeydown="if(event.key==='Enter') triggerSearch()">
+      <div class="loading-dots" id="loadingDots"><span></span><span></span><span></span></div>
+      <button class="search-btn" onclick="triggerSearch()">Search</button>
+    </div>
+    <div class="search-suggestions">
+      <span class="suggestion-chip" onclick="fillSearch('invoice automation')">Invoice automation</span>
+      <span class="suggestion-chip" onclick="fillSearch('customer churn prediction')">Churn prediction</span>
+      <span class="suggestion-chip" onclick="fillSearch('document extraction')">Document extraction</span>
+      <span class="suggestion-chip" onclick="fillSearch('energy trading risk')">Trading risk</span>
+      <span class="suggestion-chip" onclick="fillSearch('HR onboarding')">HR onboarding</span>
+    </div>
+  </div>
+</section>
+
+<div class="main-layout" id="marketplaceLayout">
+  <aside class="sidebar">
+    <div class="filter-section">
+      <div class="filter-title">Governance Status</div>
+      <div class="filter-group" id="statusFilters">
+        <div class="filter-item active" data-filter="all" onclick="setFilter('status','all',this)">
+          All Use Cases <span class="filter-count" id="fc-all">12</span>
+        </div>
+        <div class="filter-item" data-filter="approved" onclick="setFilter('status','approved',this)">
+          <span class="status-dot" style="background:var(--approved)"></span>
+          Approved <span class="filter-count" id="fc-approved">4</span>
+        </div>
+        <div class="filter-item" data-filter="pilot" onclick="setFilter('status','pilot',this)">
+          <span class="status-dot" style="background:var(--pilot)"></span>
+          Pilot <span class="filter-count" id="fc-pilot">3</span>
+        </div>
+        <div class="filter-item" data-filter="experimental" onclick="setFilter('status','experimental',this)">
+          <span class="status-dot" style="background:var(--experimental)"></span>
+          Experimental <span class="filter-count" id="fc-experimental">3</span>
+        </div>
+        <div class="filter-item" data-filter="restricted" onclick="setFilter('status','restricted',this)">
+          <span class="status-dot" style="background:var(--restricted)"></span>
+          Restricted <span class="filter-count" id="fc-restricted">1</span>
+        </div>
+        <div class="filter-item" data-filter="deprecated" onclick="setFilter('status','deprecated',this)">
+          <span class="status-dot" style="background:var(--deprecated)"></span>
+          Deprecated <span class="filter-count" id="fc-deprecated">1</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="filter-section">
+      <div class="filter-title">Business Function</div>
+      <div class="filter-group" id="functionFilters">
+        <div class="filter-item active" data-filter="all" onclick="setFilter('function','all',this)">All</div>
+        <div class="filter-item" data-filter="finance" onclick="setFilter('function','finance',this)">Finance</div>
+        <div class="filter-item" data-filter="commercial" onclick="setFilter('function','commercial',this)">Commercial</div>
+        <div class="filter-item" data-filter="trading" onclick="setFilter('function','trading',this)">Trading</div>
+        <div class="filter-item" data-filter="hr" onclick="setFilter('function','hr',this)">HR &amp; Talent</div>
+        <div class="filter-item" data-filter="it" onclick="setFilter('function','it',this)">IT</div>
+        <div class="filter-item" data-filter="ops" onclick="setFilter('function','ops',this)">Operations</div>
+      </div>
+    </div>
+
+    <div class="filter-section">
+      <div class="filter-title">Model Type</div>
+      <div class="filter-group" id="modelFilters">
+        <div class="filter-item active" data-filter="all" onclick="setFilter('model','all',this)">All</div>
+        <div class="filter-item" data-filter="llm" onclick="setFilter('model','llm',this)">LLM / Generative</div>
+        <div class="filter-item" data-filter="ml" onclick="setFilter('model','ml',this)">ML / Predictive</div>
+        <div class="filter-item" data-filter="rpa" onclick="setFilter('model','rpa',this)">RPA / Rules</div>
+        <div class="filter-item" data-filter="vision" onclick="setFilter('model','vision',this)">Computer Vision</div>
+      </div>
+    </div>
+
+    <div class="filter-section">
+      <div class="filter-title">Risk Level</div>
+      <div class="filter-group">
+        <div class="filter-item active" data-filter="all" onclick="setFilter('risk','all',this)">All</div>
+        <div class="filter-item" data-filter="low" onclick="setFilter('risk','low',this)">
+          <span class="status-dot" style="background:var(--approved)"></span> Low
+        </div>
+        <div class="filter-item" data-filter="medium" onclick="setFilter('risk','medium',this)">
+          <span class="status-dot" style="background:var(--restricted)"></span> Medium
+        </div>
+        <div class="filter-item" data-filter="high" onclick="setFilter('risk','high',this)">
+          <span class="status-dot" style="background:var(--red)"></span> High
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <main>
+    <div class="content-header">
+      <h2 id="contentTitle">All Use Cases</h2>
+      <div style="display:flex;align-items:center;gap:12px;">
+        <div class="view-toggle">
+          <button class="view-btn active" id="gridBtn" onclick="setView('grid')">⊞</button>
+          <button class="view-btn" id="listBtn" onclick="setView('list')">☰</button>
+        </div>
+      </div>
+    </div>
+    <div class="results-info" id="resultsInfo">
+      <span>🔍</span>
+      <span id="resultsText"></span>
+    </div>
+    <div class="agents-grid" id="agentsContainer"></div>
+  </main>
+</div>
+
+<!-- ===== GOVERNANCE VIEW ===== -->
+<div id="governanceView" class="view-panel" style="display:none">
+  <div class="view-header">
+    <h2>Governance Review</h2>
+    <p>Manage approval workflows and status transitions for NRG AI use cases.</p>
+  </div>
+  <div class="gov-layout">
+    <div class="gov-queue" id="govQueue"></div>
+    <div class="gov-detail" id="govDetail">
+      <div class="gov-placeholder">
+        <div class="gov-placeholder-icon">⚖️</div>
+        <div>Select a use case from the queue to begin review</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== ANALYTICS VIEW ===== -->
+<div id="analyticsView" class="view-panel" style="display:none">
+  <div class="view-header">
+    <h2>Analytics Dashboard</h2>
+    <p>Portfolio overview and usage insights across NRG's AI use case registry.</p>
+  </div>
+  <div id="analyticsContent"></div>
+</div>
+
+<!-- SUBMIT MODAL -->
+<div class="modal-overlay" id="submitModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('submitModal')">×</button>
+    <div class="modal-title">Submit New Use Case</div>
+    <div class="modal-sub">Register your AI use case in the enterprise registry for discovery and governance review.</div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Name *</label>
+        <input type="text" class="form-input" id="f_name" placeholder="e.g. Invoice Processing Agent">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Owner / Team *</label>
+        <input type="text" class="form-input" id="f_owner" placeholder="e.g. Finance IT">
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Description *</label>
+      <textarea class="form-textarea" id="f_desc" placeholder="What does this use case do? What problem does it solve?"></textarea>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Business Function *</label>
+        <select class="form-select" id="f_function">
+          <option value="">Select function...</option>
+          <option value="finance">Finance</option>
+          <option value="commercial">Commercial</option>
+          <option value="trading">Trading</option>
+          <option value="hr">HR &amp; Talent</option>
+          <option value="it">IT</option>
+          <option value="ops">Operations</option>
+          <option value="legal">Legal &amp; Compliance</option>
+          <option value="retail">Retail</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Model Type *</label>
+        <select class="form-select" id="f_model">
+          <option value="">Select type...</option>
+          <option value="llm">LLM / Generative AI</option>
+          <option value="ml">ML / Predictive</option>
+          <option value="rpa">RPA / Rules-Based</option>
+          <option value="vision">Computer Vision</option>
+          <option value="hybrid">Hybrid</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Risk Level *</label>
+        <select class="form-select" id="f_risk">
+          <option value="">Select risk...</option>
+          <option value="low">Low</option>
+          <option value="medium">Medium</option>
+          <option value="high">High</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Initial Status</label>
+        <select class="form-select" id="f_status">
+          <option value="experimental">Experimental</option>
+          <option value="pilot">Pilot</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Inputs</label>
+      <input type="text" class="form-input" id="f_inputs" placeholder="e.g. PDF invoices, SAP data feed">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Outputs</label>
+      <input type="text" class="form-input" id="f_outputs" placeholder="e.g. Structured JSON, email notifications">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Integrations</label>
+      <input type="text" class="form-input" id="f_integrations" placeholder="e.g. SAP, Salesforce, SharePoint">
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Tags</label>
+      <div class="tag-input-wrap" id="tagInputWrap" onclick="document.getElementById('tagInput').focus()">
+        <input type="text" class="tag-input" id="tagInput" placeholder="Type tag and press Enter..." onkeydown="handleTagInput(event)">
+      </div>
+      <div class="form-hint">Press Enter or comma to add tags</div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Emoji Icon</label>
+      <input type="text" class="form-input" id="f_icon" placeholder="e.g. 🤖 💡 📊 🔍 ⚡" style="font-size:20px;padding:10px 14px;">
+      <div class="form-hint">Pick an emoji to represent this use case</div>
+    </div>
+
+    <div class="submit-section">
+      <button class="btn btn-ghost" onclick="closeModal('submitModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="submitAgent()">Submit for Review →</button>
+    </div>
+  </div>
+</div>
+
+<!-- DETAIL MODAL -->
+<div class="modal-overlay detail-modal" id="detailModal">
+  <div class="modal" style="max-width:760px">
+    <button class="modal-close" onclick="closeModal('detailModal')">×</button>
+    <div id="detailContent"></div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast">
+  <span class="toast-icon">✓</span>
+  <span id="toastMsg">Submitted successfully!</span>
+</div>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
